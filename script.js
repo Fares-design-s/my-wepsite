@@ -13,8 +13,11 @@ const CONFIG = {
     '_x-GFSpVOvI', 'rUkLyGsaeno', 'g0zQ5QfJDJs', 'YcfMzhU9jsc', '1pwsU337vW0', 'XkdixfaoXFU',
     'X956FLWrL_I', 'xr0oOt30iD8', 'OzCgVCiBWrU', 'SPTYOGL19CA', 'KYCsEnA5xzM'
   ],
-  // الفيديو اللي صورته بتظهر في مقارنة التلوين (قبل/بعد)
-  gradeVideo: 'MnPMU5cNgQQ',
+  // مقارنة التلوين: لقطة من الفيديو ده. ناحية GRADED = ألوانك زي ما هي بالظبط،
+  // وناحية RAW / LOG = نفس اللقطة متحوّلة لشكل الفوتيج الخام.
+  gradeVideo: '5ZaGhB8DoAw',
+  // اللقطة: 'maxres1' أو 'maxres2' أو 'maxres3' (لقطات من ربع/نص/تلت أرباع الفيديو) أو 'maxresdefault' (الثمبنيل)
+  gradeFrame: 'maxres3',
   workInitial: 8,
   taglines: ['أحوّل أفكارك لفيديوهات تمسك المشاهد لآخرها', 'Editing That Tells Your Story', 'Motion · Color · Emotion'],
   tools: [
@@ -69,7 +72,7 @@ const CONFIG = {
     const sources = thumbSources(id);
     let i = 0;
     const next = () => { if (i < sources.length) img.src = sources[i++]; else box.classList.add('failed'); };
-    img.addEventListener('load', () => { if (img.naturalWidth <= 120) next(); });
+    img.addEventListener('load', () => { if (img.naturalWidth <= 120) next(); else img.classList.toggle('hq', img.naturalWidth / img.naturalHeight < 1.5); });
     img.addEventListener('error', next);
     next();
     box.appendChild(img);
@@ -257,13 +260,20 @@ const CONFIG = {
       <path d='M0 380 L90 330 L170 370 L260 320 L330 360 L400 340 V500 H0Z' fill='#2c1440'/>
       <path d='M0 430 Q200 400 400 440 V500 H0Z' fill='#140a22'/>
       <g fill='#0b0614'><circle cx='130' cy='352' r='11'/><path d='M118 365 h24 l6 60 h-36z'/><rect x='136' y='372' width='26' height='5' rx='2' transform='rotate(-25 136 372)'/></g></svg>`;
-    const setBg = (url) => scenes.forEach((s) => { s.style.backgroundImage = `url("${url}")`; });
+    const setBg = (url, size = 'cover') => scenes.forEach((s) => { s.style.backgroundImage = `url("${url}")`; s.style.backgroundSize = size; });
     setBg(`data:image/svg+xml,${encodeURIComponent(fallback)}`);
-    const sources = thumbSources(CONFIG.gradeVideo);
+    const id = CONFIG.gradeVideo;
+    const sources = [...new Set([CONFIG.gradeFrame || 'maxres3', 'maxresdefault', 'hq3', 'hqdefault'])].map((n) => `https://i.ytimg.com/vi/${id}/${n}.jpg`);
     let i = 0;
     const probe = new Image();
     const next = () => { if (i < sources.length) probe.src = sources[i++]; };
-    probe.onload = () => { if (probe.naturalWidth <= 120) next(); else setBg(probe.src); };
+    probe.onload = () => {
+      const W = probe.naturalWidth, H = probe.naturalHeight;
+      if (W <= 120) { next(); return; }
+      // الصورة 16:9 (أو 4:3 بشرايط) والفيديو الطولي 9:16 في نصها: بنكبّرها لحد ما الطولي بس يملا الإطار
+      const ch = Math.min(H, (W * 9) / 16), cw = (ch * 9) / 16;
+      setBg(probe.src, `${((W / cw) * 101).toFixed(2)}% ${((H / ch) * 101).toFixed(2)}%`);
+    };
     probe.onerror = next;
     next();
   })();
@@ -366,29 +376,171 @@ const CONFIG = {
     grid.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.work-card')) cursor.classList.remove('on'); });
   }
 
-  /* ===== Video modal ===== */
+  /* ===== Video modal + بلاير مخصوص =====
+     الفيديوهات مرفوعة على يوتيوب 16:9 والطولي في نصها، فلو اتعرضت عادي بتطلع صغيرة.
+     الحل: الفريم بيتكبّر والجناب السودا بتتقص، والكنترولز بتاعتنا بدل بتاعة يوتيوب.
+     لو مكتبة يوتيوب منزلتش لأي سبب، بيرجع للمشغل العادي بكنترولز يوتيوب. */
   const modal = $('#video-modal');
+  const frame = $('#modal-frame');
   const iframe = $('#modal-iframe');
+  const seek = $('#vp-seek');
+  const timeEl = $('#vp-time');
+  const playBtn = $('#vp-play');
+  const muteBtn = $('#vp-mute');
+  const fullBtn = $('#vp-full');
+  const errBox = $('#vp-error');
   let current = 0, lastFocus = null;
+  let player = null, ready = false, native = false, wantId = null, ticker = null, dragging = false, startTimer = null;
+
+  const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const setIcon = (btn, name, label) => { $('use', btn).setAttribute('href', `#${name}`); btn.setAttribute('aria-label', label); };
+  const embedUrl = (id, controls) => {
+    const p = new URLSearchParams({ autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, enablejsapi: 1, controls: controls ? 1 : 0, fs: controls ? 1 : 0, disablekb: controls ? 0 : 1, origin: location.origin });
+    return `https://www.youtube.com/embed/${id}?${p}`;
+  };
+
+  let ytPromise = null;
+  function loadYT() {
+    if (ytPromise) return ytPromise;
+    ytPromise = new Promise((resolve, reject) => {
+      if (window.YT && window.YT.Player) { resolve(); return; }
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = reject;
+      document.head.appendChild(s);
+      setTimeout(() => reject(new Error('timeout')), 8000);
+    });
+    return ytPromise;
+  }
+
+  function goNative() {
+    if (native) return;
+    native = true;
+    clearTimeout(startTimer);
+    frame.classList.add('native');
+    if (!modal.hidden) iframe.src = embedUrl(vids[current], true);
+  }
+
+  function resetUI() {
+    frame.classList.remove('playing', 'tap');
+    errBox.hidden = true;
+    seek.value = 0; seek.style.setProperty('--p', '0%');
+    timeEl.textContent = '0:00 / 0:00';
+    setIcon(playBtn, 'i-play', 'شغّل');
+  }
+
+  function tick() {
+    if (!ready || dragging) return;
+    const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+    const p = d ? (t / d) * 100 : 0;
+    seek.value = Math.round(p * 10);
+    seek.style.setProperty('--p', `${p}%`);
+    timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
+  }
+
+  // لو المتصفح منع التشغيل التلقائي (ساعات على الآيفون): بعد شوية بنخلي اللمسة تروح ليوتيوب مباشرة
+  function armStartCheck() {
+    clearTimeout(startTimer);
+    startTimer = setTimeout(() => {
+      if (!ready || native || modal.hidden) return;
+      const st = player.getPlayerState();
+      if (st !== 1 && st !== 3) frame.classList.add('tap');
+    }, 3500);
+  }
+
+  function createPlayer(id) {
+    wantId = id;
+    iframe.src = embedUrl(id, false);
+    loadYT().then(() => {
+      if (native) return;
+      player = new YT.Player(iframe, {
+        events: {
+          onReady: () => {
+            ready = true;
+            if (modal.hidden) { player.stopVideo(); return; }
+            if (wantId !== vids[current]) player.loadVideoById(vids[current]);
+            else player.playVideo();
+            armStartCheck();
+          },
+          onStateChange: (e) => {
+            const playing = e.data === 1;
+            frame.classList.toggle('playing', playing);
+            if (playing) frame.classList.remove('tap');
+            setIcon(playBtn, playing ? 'i-pause' : 'i-play', playing ? 'وقّف' : 'شغّل');
+            tick();
+          },
+          onError: () => { errBox.hidden = false; $('#vp-error-link').href = `https://www.youtube.com/watch?v=${vids[current]}`; }
+        }
+      });
+    }).catch(goNative);
+  }
+
   function loadVideo(i) {
     current = (i + vids.length) % vids.length;
     const id = vids[current];
-    iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
     $('#modal-yt').href = `https://www.youtube.com/watch?v=${id}`;
     $('#modal-count').textContent = `${current + 1} / ${vids.length}`;
+    resetUI();
+    if (native) { iframe.src = embedUrl(id, true); return; }
+    if (ready) { player.loadVideoById(id); armStartCheck(); }
+    else if (!player) createPlayer(id);
   }
+
+  function togglePlay() {
+    if (!ready) return;
+    if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo();
+  }
+  function toggleMute() {
+    if (!ready) return;
+    const m = !player.isMuted();
+    if (m) player.mute(); else player.unMute();
+    setIcon(muteBtn, m ? 'i-mute' : 'i-volume', m ? 'شغّل الصوت' : 'اكتم الصوت');
+  }
+  function toggleFull() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+  }
+
+  $('#vp-hit').addEventListener('click', togglePlay);
+  playBtn.addEventListener('click', togglePlay);
+  muteBtn.addEventListener('click', toggleMute);
+  if (document.fullscreenEnabled) {
+    fullBtn.addEventListener('click', toggleFull);
+    document.addEventListener('fullscreenchange', () => {
+      const on = document.fullscreenElement === frame;
+      setIcon(fullBtn, on ? 'i-shrink' : 'i-expand', on ? 'اخرج من ملء الشاشة' : 'ملء الشاشة');
+    });
+  } else fullBtn.remove(); // الآيفون مبيدعمش ملء الشاشة للعناصر دي
+  seek.addEventListener('input', () => {
+    dragging = true;
+    seek.style.setProperty('--p', `${seek.value / 10}%`);
+    if (ready) timeEl.textContent = `${fmt((seek.value / 1000) * player.getDuration())} / ${fmt(player.getDuration())}`;
+  });
+  seek.addEventListener('change', () => {
+    if (ready) player.seekTo((seek.value / 1000) * player.getDuration(), true);
+    dragging = false;
+  });
+
   function openVideo(i) {
     lastFocus = document.activeElement;
-    loadVideo(i);
     modal.hidden = false;
+    loadVideo(i);
     document.body.style.overflow = 'hidden';
     $('#cursor').classList.remove('on');
     $('#close-btn').focus();
+    clearInterval(ticker);
+    ticker = setInterval(tick, 250);
   }
   function closeVideo() {
     if (modal.hidden) return;
+    if (document.fullscreenElement) document.exitFullscreen();
     modal.hidden = true;
-    iframe.src = 'about:blank';
+    clearInterval(ticker);
+    clearTimeout(startTimer);
+    if (ready) player.stopVideo();
+    else if (native) iframe.src = 'about:blank';
     document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   }
@@ -397,11 +549,15 @@ const CONFIG = {
   $('#modal-prev').addEventListener('click', () => loadVideo(current - 1));
   document.addEventListener('keydown', (e) => {
     if (modal.hidden) return;
-    if (e.key === 'Escape') closeVideo();
-    if (e.key === 'ArrowLeft') loadVideo(current + 1); // RTL: الشمال = اللي بعده
-    if (e.key === 'ArrowRight') loadVideo(current - 1);
+    const onControl = e.target.closest && e.target.closest('button, a, input');
+    if (e.key === 'Escape' && !document.fullscreenElement) closeVideo();
+    if (e.key === 'ArrowLeft' && e.target !== seek) loadVideo(current + 1); // RTL: الشمال = اللي بعده
+    if (e.key === 'ArrowRight' && e.target !== seek) loadVideo(current - 1);
+    if ((e.key === ' ' && !onControl) || e.key === 'k' || e.key === 'K') { e.preventDefault(); togglePlay(); }
+    if (e.key === 'm' || e.key === 'M') toggleMute();
+    if ((e.key === 'f' || e.key === 'F') && document.fullscreenEnabled) toggleFull();
     if (e.key === 'Tab') {
-      const f = $$('button, a[href]', modal).filter((el) => el.offsetParent !== null);
+      const f = $$('button:not([tabindex="-1"]), a[href], input', modal).filter((el) => el.offsetParent !== null);
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
