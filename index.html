@@ -3,319 +3,347 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fares | Video Editor</title>
+  <title>Fares | Video Editor — مونتير فيديو</title>
+  <meta name="description" content="Fares — مونتير فيديو بيحوّل اللقطات لقصة تتشاف. ريلز وتيك توك وشورتس، فيديوهات يوتيوب، إعلانات، تلوين وموشن جرافيك." />
+  <meta name="theme-color" content="#07060d" />
+  <meta property="og:title" content="Fares | Video Editor" />
+  <meta property="og:description" content="مونتير فيديو: ريلز، يوتيوب، إعلانات، تلوين وموشن جرافيك." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fares-design-s.github.io/my-wepsite/" />
+  <meta property="og:image" content="https://fares-design-s.github.io/my-wepsite/profile.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307060d'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='%238b5cf6'/%3E%3Ccircle cx='48' cy='16' r='5' fill='%23ff453a'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="is-loading">
 
-  <!-- Three.js Background Canvas -->
-  <canvas id="bg-canvas"></canvas>
+  <!-- ===== أيقونات SVG (بتتستخدم بـ <use href="#i-..."> ) ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z"/><path d="M19 15.5c.25 1.6 1 2.3 2.5 2.5-1.5.2-2.25 1-2.5 2.5-.25-1.5-1-2.3-2.5-2.5 1.5-.2 2.25-.9 2.5-2.5Z"/></g></symbol>
+      <symbol id="i-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 3.5v5.2h-5.2"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20.5v-5.2h5.2"/></g></symbol>
+      <symbol id="i-vertical" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="m10.5 9 4 3-4 3z" fill="currentColor" stroke-linejoin="round"/></g></symbol>
+      <symbol id="i-wide" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke-linejoin="round"/></g></symbol>
+      <symbol id="i-megaphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10v4h3l9 5V5L6 10H3Z"/><path d="M6 14l1.5 6h2.5L9 15.5" stroke-linecap="round"/><path d="M18.5 9a4 4 0 0 1 0 6" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-shapes" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="4.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M17 3l4 7h-8l4-7Z"/><path d="M3 21l7-7" stroke-linecap="round" stroke-dasharray="2 2.5"/></g></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.5S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5Z" stroke-linejoin="round"/><path d="M12 21.5v-14" opacity=".55"/><path d="M12 9.5 17 13M12 14l5.6 3.3" opacity=".55"/></g></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h1.5M5.5 8v8M9 4v16M12.5 9v6M16 6v12M19.5 10v4M22 12h0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></g></symbol>
+      <symbol id="i-cut" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></g></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M9 9.2c0 3 2.6 5.8 5.8 5.8l.9-1.6-1.8-.9-.8.8c-1-.4-1.8-1.2-2.2-2.2l.8-.8-.9-1.8L9 9.2Z" fill="currentColor" stroke-width="1"/></g></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></g></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></g></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
 
-  <!-- NAVBAR -->
-  <nav id="navbar">
-    <div id="nav-logo">FARES</div>
-    <ul id="nav-links">
-      <li><a href="#hero" class="nav-link active-link">Home</a></li>
-      <li><a href="#features" class="nav-link">Features</a></li>
-      <li><a href="#about" class="nav-link">About</a></li>
-      <li><a href="#work" class="nav-link">My Work</a></li>
-      <li><a href="#contact" class="nav-link">Contact</a></li>
-    </ul>
-  </nav>
+  <!-- شاشة التحميل: تايم كود بيعد -->
+  <div id="loader" aria-hidden="true">
+    <div class="loader-tc"><span class="rec-dot"></span><span id="loader-tc">00:00:00:00</span></div>
+    <div class="loader-bar"><i></i></div>
+  </div>
 
-  <!-- HERO -->
-  <section id="hero">
-    <div id="quran-verse">
-      <span class="verse-text">﴿وَأَنْ لَيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ﴾</span>
-      <span class="verse-text">﴿وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ﴾</span>
-    </div>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-    <div id="profile-wrap">
-      <canvas id="ring-canvas"></canvas>
-      <img src="profile.png" alt="Fares" id="profile-img" />
-    </div>
+  <a class="skip-link" href="#main">تخطّى للمحتوى</a>
 
-    <p id="hero-name">I'm <span class="highlight">Fares</span></p>
-    <h1 id="hero-title">Video Editor</h1>
-    <p id="hero-tagline"></p>
+  <!-- ===== NAVBAR ===== -->
+  <header id="navbar">
+    <a href="#hero" id="nav-logo" aria-label="Fares — الرئيسية">
+      <span class="rec-dot"></span>FARES
+    </a>
+    <nav aria-label="القائمة الرئيسية">
+      <ul id="nav-links">
+        <li><a href="#hero" class="nav-link active-link">الرئيسية</a></li>
+        <li><a href="#services" class="nav-link">خدماتي</a></li>
+        <li><a href="#about" class="nav-link">عن نفسي</a></li>
+        <li><a href="#work" class="nav-link">شغلي</a></li>
+        <li><a href="#contact" class="nav-link">تواصل</a></li>
+      </ul>
+    </nav>
+    <a href="#brief" class="nav-cta">ابدأ مشروعك</a>
+    <button id="nav-toggle" aria-label="افتح القائمة" aria-expanded="false" aria-controls="nav-links"><svg><use href="#i-menu"/></svg></button>
+  </header>
 
-    <div id="hero-stats">
-      <div class="stat-item">
-        <span class="stat-num" data-target="2">0</span><span class="stat-plus">+</span>
-        <span class="stat-label">سنين خبره</span>
+  <main id="main">
+
+    <!-- ===== HERO ===== -->
+    <section id="hero" data-label="Intro">
+      <div class="hero-copy">
+        <div id="quran-verse" lang="ar">
+          <span>﴿وَأَنْ لَيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ﴾</span>
+          <span>﴿وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ﴾</span>
+        </div>
+
+        <p id="hero-name">أهلاً، أنا <strong>Fares</strong></p>
+        <h1 id="hero-title">
+          <span class="title-en" dir="ltr">Video Editor</span>
+          <span class="title-ar">بحوّل اللقطات لقصة تتشاف لآخرها.</span>
+        </h1>
+        <p id="hero-tagline" aria-live="polite"><span id="typed"></span><span class="caret"></span></p>
+
+        <div class="hero-actions">
+          <a href="#brief" class="btn btn-primary magnetic">ابدأ مشروعك</a>
+          <a href="#work" class="btn btn-ghost magnetic"><svg><use href="#i-play"/></svg>شوف شغلي</a>
+        </div>
+
+        <dl id="hero-stats">
+          <div class="stat-item"><dt>سنين خبرة</dt><dd><span class="stat-num" data-target="2">2</span>+</dd></div>
+          <div class="stat-item"><dt>عميل</dt><dd><span class="stat-num" data-target="56">56</span>+</dd></div>
+          <div class="stat-item"><dt>مشروع</dt><dd><span class="stat-num" data-target="200">200</span>+</dd></div>
+        </dl>
       </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <span class="stat-num" data-target="56">0</span><span class="stat-plus">+</span>
-        <span class="stat-label">عدد العملاء</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <span class="stat-num" data-target="200">0</span><span class="stat-plus">+</span>
-        <span class="stat-label">عدد المشاريع</span>
-      </div>
-    </div>
 
-    <a href="#work" class="cta-btn">شوف شغلي</a>
-  </section>
-
-  <!-- FEATURES -->
-  <section id="features" class="section-fade">
-    <h2 class="section-title">مميزات خدماتي</h2>
-    <div id="features-grid">
-      <div class="feature-card tilt-card">
-        <div class="feature-icon">⚡</div>
-        <h3>السرعة</h3>
-        <p>بلتزم بالديدلاين دايمًا وبسلّم شغلي في الوقت المحدد أو قبله.</p>
-      </div>
-      <div class="feature-card tilt-card">
-        <div class="feature-icon">🎯</div>
-        <h3>الدقة</h3>
-        <p>اهتمام فائق بالتفاصيل وكل فيديو بيتعمل بعناية واحتراف.</p>
-      </div>
-      <div class="feature-card tilt-card">
-        <div class="feature-icon">🎨</div>
-        <h3>الإبداع</h3>
-        <p>أسلوب مميز وأفكار طازجة تخلي المحتوى بتاعك يوقف الناس.</p>
-      </div>
-      <div class="feature-card tilt-card">
-        <div class="feature-icon">🔄</div>
-        <h3>المرونة</h3>
-        <p>تعديلات غير محدودة لحد ما تكون راضي 100% عن النتيجة.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT / SKILLS -->
-  <section id="about" class="section-fade">
-    <h2 class="section-title">عن نفسي</h2>
-    <div id="about-grid">
-      <div id="about-text">
-        <p>
-          أنا <strong>Fares</strong>، مونتير فيديو محترف بخبرة أكتر من سنة في صناعة وتحرير المحتوى الرقمي.
-          بشتغل على After Effects وPremiere Pro وDaVinci Resolve.
-          بقدم محتوى احترافي يناسب يوتيوب وإنستجرام وتيك توك وكمان إعلانات تجارية.
-          هدفي إن كل فيديو يحكي قصة وياثر في المشاهد.
-        </p>
-      </div>
-      <div id="skills-wrap">
-        <div class="skill-item tilt-card">
-          <div class="skill-header">
-            <span class="skill-name">Adobe Premiere Pro</span>
-            <span class="skill-pct">90%</span>
+      <!-- حيطة الكليبات + صورة البروفايل -->
+      <div class="hero-visual" aria-hidden="true">
+        <div class="reel-wall" id="reel-wall"></div>
+        <div id="profile-wrap">
+          <svg class="lens-ring" viewBox="0 0 300 300">
+            <circle cx="150" cy="150" r="146" class="lens-outer"/>
+            <g id="lens-ticks"></g>
+          </svg>
+          <svg class="orbit" viewBox="0 0 300 300">
+            <circle cx="150" cy="150" r="128" class="orbit-path"/>
+            <circle cx="150" cy="22" r="5" class="orbit-dot a"/>
+            <circle cx="278" cy="150" r="3.5" class="orbit-dot b"/>
+            <circle cx="22" cy="150" r="3" class="orbit-dot b"/>
+          </svg>
+          <div class="profile-frame">
+            <img src="profile.png" alt="Fares" id="profile-img" width="220" height="220" onerror="this.remove()" />
+            <span class="profile-fallback">F</span>
           </div>
-          <div class="skill-bar"><div class="skill-fill" style="--pct:90%"></div></div>
-        </div>
-        <div class="skill-item tilt-card">
-          <div class="skill-header">
-            <span class="skill-name">After Effects</span>
-            <span class="skill-pct">85%</span>
-          </div>
-          <div class="skill-bar"><div class="skill-fill" style="--pct:85%"></div></div>
-        </div>
-        <div class="skill-item tilt-card">
-          <div class="skill-header">
-            <span class="skill-name">DaVinci Resolve</span>
-            <span class="skill-pct">80%</span>
-          </div>
-          <div class="skill-bar"><div class="skill-fill" style="--pct:80%"></div></div>
-        </div>
-        <div class="skill-item tilt-card">
-          <div class="skill-header">
-            <span class="skill-name">Color Grading</span>
-            <span class="skill-pct">88%</span>
-          </div>
-          <div class="skill-bar"><div class="skill-fill" style="--pct:88%"></div></div>
-        </div>
-        <div class="skill-item tilt-card">
-          <div class="skill-header">
-            <span class="skill-name">Motion Graphics</span>
-            <span class="skill-pct">75%</span>
-          </div>
-          <div class="skill-bar"><div class="skill-fill" style="--pct:75%"></div></div>
+          <div class="rec-badge"><span class="rec-dot"></span>REC</div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- WORK -->
-  <section id="work" class="section-fade">
-    <h2 class="section-title">أعمالي</h2>
-    <div id="work-grid">
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('5ZaGhB8DoAw')">
-          <img src="https://img.youtube.com/vi/5ZaGhB8DoAw/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('Q5Yj5eHeykU')">
-          <img src="https://img.youtube.com/vi/Q5Yj5eHeykU/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('MnPMU5cNgQQ')">
-          <img src="https://img.youtube.com/vi/MnPMU5cNgQQ/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('L8E3yrdv-rU')">
-          <img src="https://img.youtube.com/vi/L8E3yrdv-rU/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('DZFaISPBtvY')">
-          <img src="https://img.youtube.com/vi/DZFaISPBtvY/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('yTMo8KodNUU')">
-          <img src="https://img.youtube.com/vi/yTMo8KodNUU/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('_x-GFSpVOvI')">
-          <img src="https://img.youtube.com/vi/_x-GFSpVOvI/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('rUkLyGsaeno')">
-          <img src="https://img.youtube.com/vi/rUkLyGsaeno/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('g0zQ5QfJDJs')">
-          <img src="https://img.youtube.com/vi/g0zQ5QfJDJs/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('YcfMzhU9jsc')">
-          <img src="https://img.youtube.com/vi/YcfMzhU9jsc/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('1pwsU337vW0')">
-          <img src="https://img.youtube.com/vi/1pwsU337vW0/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('XkdixfaoXFU')">
-          <img src="https://img.youtube.com/vi/XkdixfaoXFU/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('X956FLWrL_I')">
-          <img src="https://img.youtube.com/vi/X956FLWrL_I/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('xr0oOt30iD8')">
-          <img src="https://img.youtube.com/vi/xr0oOt30iD8/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('OzCgVCiBWrU')">
-          <img src="https://img.youtube.com/vi/OzCgVCiBWrU/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('SPTYOGL19CA')">
-          <img src="https://img.youtube.com/vi/SPTYOGL19CA/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
-      <div class="work-card tilt-card">
-        <div class="work-thumb" onclick="openVideo('KYCsEnA5xzM')">
-          <img src="https://img.youtube.com/vi/KYCsEnA5xzM/maxresdefault.jpg" alt="project" loading="lazy" />
-          <div class="play-btn">▶</div>
-          <div class="card-glow"></div>
-        </div>
-      </div>
-
+    <!-- شريط البرامج والمنصات -->
+    <div class="ticker" aria-label="البرامج والمنصات اللي بشتغل عليها">
+      <div class="ticker-track" id="ticker-track"></div>
     </div>
 
-    <!-- Video Modal -->
-    <div id="video-modal" onclick="closeVideo()">
-      <div id="modal-content" onclick="event.stopPropagation()">
-        <button id="close-btn" onclick="closeVideo()">✕</button>
-        <iframe id="modal-iframe" src="" allowfullscreen></iframe>
+    <!-- ===== SERVICES ===== -->
+    <section id="services" class="band" data-label="Services">
+      <header class="section-head">
+        <h2 class="section-title">بعمل إيه بالظبط؟</h2>
+        <p class="section-sub">من أول ما تبعت الفوتيج لحد ما الفيديو ينزل جاهز للنشر — قص، إيقاع، تلوين، صوت وموشن.</p>
+      </header>
+      <div id="services-grid">
+        <article class="service s-wide">
+          <svg class="s-icon"><use href="#i-vertical"/></svg>
+          <h3>ريلز وتيك توك وشورتس</h3>
+          <p>هوك في أول 3 ثواني، إيقاع سريع، كابشن متحرك، ومقاس 9:16 جاهز للرفع. ده أكتر نوع بشتغل عليه.</p>
+          <div class="s-meter"><i style="--w:92%"></i></div>
+        </article>
+        <article class="service">
+          <svg class="s-icon"><use href="#i-wide"/></svg>
+          <h3>فيديوهات يوتيوب</h3>
+          <p>فيديو طويل بيمسك المشاهد لآخره: ترتيب القصة، B-roll، جرافيكس وانتقالات نضيفة.</p>
+        </article>
+        <article class="service">
+          <svg class="s-icon"><use href="#i-megaphone"/></svg>
+          <h3>إعلانات للبراندات</h3>
+          <p>إعلانات قصيرة بتبيع: رسالة واضحة، هوية البراند، ونسخ بمقاسات كل منصة.</p>
+        </article>
+        <article class="service">
+          <svg class="s-icon"><use href="#i-drop"/></svg>
+          <h3>تلوين الصورة</h3>
+          <p>Color grading بيدي الفيديو مود سينمائي ثابت من أول لقطة لآخر لقطة.</p>
+        </article>
+        <article class="service">
+          <svg class="s-icon"><use href="#i-shapes"/></svg>
+          <h3>موشن جرافيك</h3>
+          <p>عناوين، لوجو متحرك، وعناصر بتشرح الفكرة بدل ما تتقال.</p>
+        </article>
+        <article class="service">
+          <svg class="s-icon"><use href="#i-wave"/></svg>
+          <h3>الصوت والمزيكا</h3>
+          <p>تنضيف الصوت، مؤثرات صوتية، ومزيكا ماشية مع الإيقاع.</p>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CONTACT -->
-  <section id="contact" class="section-fade">
-    <h2 class="section-title">تواصل معايا</h2>
-    <div id="contact-box">
-      <p id="contact-sub">مستعد لتنفيذ مشروعك القادم بأعلى مستوى من الجودة والاحتراف</p>
-      <div id="contact-links">
-        <a href="mailto:fareskazanofa2024@gmail.com" class="contact-btn">
-          <span>📧</span> Gmail
-        </a>
-        <a href="https://wa.me/201XXXXXXXXX" target="_blank" class="contact-btn">
-          <span>💬</span> WhatsApp
-        </a>
+    <!-- ===== COLOR GRADE DEMO ===== -->
+    <section id="grade" class="band" data-label="Color">
+      <div class="grade-layout">
+        <div class="grade-copy">
+          <h2 class="section-title">نفس اللقطة، بعد ما تعدّي عليّا.</h2>
+          <p class="section-sub">اسحب الخط وشوف الفرق بين الفوتيج الخام والنسخة النهائية بعد التلوين. التفاصيل الصغيرة دي هي اللي بتخلي الناس توقف السكرول.</p>
+          <ul class="grade-notes">
+            <li><svg><use href="#i-check"/></svg>ألوان بشرة طبيعية حتى مع إضاءة صعبة</li>
+            <li><svg><use href="#i-check"/></svg>كونتراست وعمق بيبينوا الموضوع الأساسي</li>
+            <li><svg><use href="#i-check"/></svg>مود ثابت في كل لقطات الفيديو</li>
+          </ul>
+        </div>
+        <div class="grade-viewer" id="grade-viewer" style="--pos:50%">
+          <div class="grade-layer graded"><div class="grade-scene"></div></div>
+          <div class="grade-layer raw"><div class="grade-scene"></div></div>
+          <div class="grade-handle"><span><svg><use href="#i-prev"/></svg><svg><use href="#i-next"/></svg></span></div>
+          <span class="grade-tag tag-raw">RAW / LOG</span>
+          <span class="grade-tag tag-graded">GRADED</span>
+          <input type="range" id="grade-range" min="0" max="100" value="50" aria-label="قارن قبل وبعد التلوين" />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FOOTER -->
+    <!-- ===== ABOUT + SKILLS ===== -->
+    <section id="about" class="band" data-label="About">
+      <div id="about-grid">
+        <div id="about-text">
+          <h2 class="section-title">عن نفسي</h2>
+          <p>
+            أنا <strong>Fares</strong>، مونتير فيديو بخبرة أكتر من سنتين في صناعة وتحرير المحتوى الرقمي.
+            بشتغل على Premiere Pro وAfter Effects وDaVinci Resolve، وبقدّم محتوى جاهز ليوتيوب وإنستجرام وتيك توك وكمان إعلانات تجارية.
+          </p>
+          <p>هدفي إن كل فيديو يحكي قصة ويأثر في اللي بيتفرج عليه — مش مجرد لقطات ورا بعض.</p>
+
+          <div id="features">
+            <div class="feature"><svg><use href="#i-bolt"/></svg><div><h3>السرعة</h3><p>بلتزم بالديدلاين دايمًا وبسلّم في الميعاد أو قبله.</p></div></div>
+            <div class="feature"><svg><use href="#i-target"/></svg><div><h3>الدقة</h3><p>اهتمام بكل فريم، وكل فيديو بيتعمل بعناية.</p></div></div>
+            <div class="feature"><svg><use href="#i-spark"/></svg><div><h3>الإبداع</h3><p>أفكار وأسلوب مختلف يخلي المحتوى بتاعك يوقّف الناس.</p></div></div>
+            <div class="feature"><svg><use href="#i-loop"/></svg><div><h3>المرونة</h3><p>تعديلات لحد ما تكون راضي 100% عن النتيجة.</p></div></div>
+          </div>
+        </div>
+
+        <!-- المهارات معروضة كتايم لاين مونتاج -->
+        <div class="timeline-panel" aria-label="المهارات">
+          <div class="tl-top">
+            <span class="tl-title">Skills.prproj</span>
+            <span class="tl-tc" id="tl-tc">00:00:00:00</span>
+          </div>
+          <div class="tl-ruler" aria-hidden="true"></div>
+          <div class="tl-tracks" id="skills-wrap">
+            <div class="track" data-pct="90"><span class="track-id">V5</span><div class="track-lane"><div class="clip c-violet"><span>Adobe Premiere Pro</span><b>90%</b></div></div></div>
+            <div class="track" data-pct="85"><span class="track-id">V4</span><div class="track-lane"><div class="clip c-blue"><span>After Effects</span><b>85%</b></div></div></div>
+            <div class="track" data-pct="80"><span class="track-id">V3</span><div class="track-lane"><div class="clip c-cyan"><span>DaVinci Resolve</span><b>80%</b></div></div></div>
+            <div class="track" data-pct="88"><span class="track-id">V2</span><div class="track-lane"><div class="clip c-pink"><span>Color Grading</span><b>88%</b></div></div></div>
+            <div class="track" data-pct="75"><span class="track-id">V1</span><div class="track-lane"><div class="clip c-amber"><span>Motion Graphics</span><b>75%</b></div></div></div>
+            <div class="track audio"><span class="track-id">A1</span><div class="track-lane"><canvas id="waveform" aria-hidden="true"></canvas></div></div>
+            <div class="tl-playhead" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROCESS ===== -->
+    <section id="process" class="band" data-label="Process">
+      <header class="section-head">
+        <h2 class="section-title">الشغل بيمشي إزاي؟</h2>
+        <p class="section-sub">أربع خطوات واضحة، وإنت عارف كل خطوة وصلت لفين.</p>
+      </header>
+      <ol id="process-steps">
+        <li><span class="step-n">1</span><h3>البريف</h3><p>بتقولّي الفكرة، الجمهور، والمنصة. وبتبعت الفوتيج على Drive.</p></li>
+        <li><span class="step-n">2</span><h3>أول نسخة</h3><p>Rough cut بالإيقاع والقصة، عشان نتفق على الاتجاه بدري.</p></li>
+        <li><span class="step-n">3</span><h3>التشطيب</h3><p>تلوين، صوت، كابشن، موشن، وتعديلاتك لحد ما تبقى راضي.</p></li>
+        <li><span class="step-n">4</span><h3>التسليم</h3><p>فايل نهائي بأعلى جودة وبالمقاس اللي كل منصة محتاجاه.</p></li>
+      </ol>
+    </section>
+
+    <!-- ===== WORK ===== -->
+    <section id="work" class="band" data-label="Work">
+      <header class="section-head">
+        <h2 class="section-title">شغلي</h2>
+        <p class="section-sub"><span id="work-count">17</span> فيديو من مشاريع حقيقية. دوس على أي واحد يشتغل.</p>
+      </header>
+      <div id="work-grid"></div>
+      <div class="work-more"><button id="work-toggle" class="btn btn-ghost" type="button"><svg><use href="#i-plus"/></svg><span>اعرض كل الشغل</span></button></div>
+    </section>
+
+    <!-- ===== BRIEF ASSISTANT ===== -->
+    <section id="brief" class="band" data-label="Brief">
+      <div class="brief-layout">
+        <div class="brief-copy">
+          <h2 class="section-title">جهّز البريف في دقيقة.</h2>
+          <p class="section-sub">جاوب على كام سؤال سريع، والمساعد هيكتبلك بريف واضح بالتفاصيل اللي محتاجها، ومعاه نصايح للفوتيج اللي هتبعته. بعدها ابعته لي على واتساب أو Gmail بضغطة.</p>
+          <ul class="grade-notes">
+            <li><svg><use href="#i-check"/></svg>من غير تسجيل ومن غير ما تكتب كتير</li>
+            <li><svg><use href="#i-check"/></svg>بيوفّر رسايل كتير رايحة جاية</li>
+            <li><svg><use href="#i-check"/></svg>وهرد عليك بعرض سعر على أساسه</li>
+          </ul>
+        </div>
+        <div class="chat" id="chat">
+          <div class="chat-head">
+            <span class="chat-avatar"><svg><use href="#i-spark"/></svg></span>
+            <div><strong>مساعد البريف</strong><small id="chat-status">جاهز</small></div>
+            <button class="chat-reset" id="chat-reset" type="button" aria-label="ابدأ من الأول"><svg><use href="#i-loop"/></svg></button>
+          </div>
+          <div class="chat-body" id="chat-body" aria-live="polite"></div>
+          <div class="chat-input" id="chat-input"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section id="faq" class="band" data-label="FAQ">
+      <header class="section-head">
+        <h2 class="section-title">أسئلة بتتسأل كتير</h2>
+      </header>
+      <div id="faq-list">
+        <details><summary>بتشتغل على أنهي برامج؟<svg><use href="#i-plus"/></svg></summary><p>Adobe Premiere Pro للمونتاج، After Effects للموشن جرافيك، وDaVinci Resolve للتلوين.</p></details>
+        <details><summary>أبعتلك الفوتيج إزاي؟<svg><use href="#i-plus"/></svg></summary><p>لينك Google Drive أو WeTransfer بالجودة الأصلية، من غير ما تبعته على واتساب عشان الجودة متقلش.</p></details>
+        <details><summary>عدد التعديلات كام؟<svg><use href="#i-plus"/></svg></summary><p>بعدّل لحد ما تكون راضي 100% عن النتيجة.</p></details>
+        <details><summary>بتسلّم بأنهي مقاسات؟<svg><use href="#i-plus"/></svg></summary><p>9:16 للريلز وتيك توك وشورتس، 16:9 ليوتيوب، و1:1 أو 4:5 للإعلانات والبوستات. وممكن أطلعلك نفس الفيديو بأكتر من مقاس.</p></details>
+        <details><summary>السعر بيتحدد إزاي؟<svg><use href="#i-plus"/></svg></summary><p>حسب نوع الفيديو، مدته، والإضافات زي الموشن والتلوين. ابعت البريف وهرد عليك بعرض سعر واضح.</p></details>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section id="contact" class="band" data-label="Contact">
+      <div id="contact-box">
+        <h2 class="contact-title">عندك فوتيج مستني؟<br />خلّينا نطلّع منه حاجة تتشاف.</h2>
+        <p id="contact-sub">ابعتلي على Gmail أو واتساب، وهرد عليك في أسرع وقت.</p>
+        <div id="contact-links">
+          <a href="#" id="mail-link" class="btn btn-primary magnetic"><svg><use href="#i-mail"/></svg>ابعت إيميل</a>
+          <a href="#" id="wa-link" class="btn btn-ghost magnetic" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>كلّمني واتساب</a>
+        </div>
+        <button class="copy-mail" id="copy-mail" type="button"><span id="mail-text" dir="ltr">fareskazanofa2024@gmail.com</span><svg><use href="#i-copy"/></svg></button>
+      </div>
+    </section>
+  </main>
+
   <footer id="footer">
-    <p>© 2025 Fares · Video Editor · All Rights Reserved</p>
+    <p>© <span id="year">2026</span> Fares · Video Editor · كل الحقوق محفوظة</p>
+    <a href="#hero" class="to-top" aria-label="ارجع لفوق"><svg><use href="#i-up"/></svg></a>
   </footer>
 
-  <!-- Three.js CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-  <script src="script.js"></script>
+  <!-- تايم لاين ثابت تحت = شريط التقدم والتنقل -->
+  <div id="scrubber" aria-hidden="true">
+    <span class="scrub-tc" id="scrub-tc">00:00:00:00</span>
+    <div class="scrub-track" id="scrub-track"><div class="scrub-head" id="scrub-head"></div></div>
+  </div>
+
+  <!-- مودال الفيديو (9:16) -->
+  <div id="video-modal" role="dialog" aria-modal="true" aria-label="تشغيل الفيديو" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div id="modal-content">
+      <div class="modal-bar">
+        <span id="modal-count">1 / 17</span>
+        <a id="modal-yt" href="#" target="_blank" rel="noopener"><svg><use href="#i-external"/></svg>افتح على يوتيوب</a>
+        <button id="close-btn" type="button" aria-label="اقفل" data-close><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-frame"><iframe id="modal-iframe" title="فيديو" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <button class="modal-nav prev" id="modal-prev" type="button" aria-label="الفيديو اللي قبله"><svg><use href="#i-prev"/></svg></button>
+      <button class="modal-nav next" id="modal-next" type="button" aria-label="الفيديو اللي بعده"><svg><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="cursor" aria-hidden="true"><svg><use href="#i-play"/></svg>شغّل</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
