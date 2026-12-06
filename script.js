@@ -63,7 +63,7 @@ const CONFIG = {
   function makeThumb(id, idx, lazy = true) {
     const box = document.createElement('div');
     box.className = 'thumb';
-    box.style.setProperty('--h', 250 + ((idx * 23) % 70));
+    box.style.setProperty('--h', 18 + ((idx * 7) % 21));
     box.dataset.label = `CLIP ${pad(idx + 1)}`;
     const img = new Image();
     img.alt = '';
@@ -293,7 +293,7 @@ const CONFIG = {
       wave.width = w * dpr; wave.height = h * dpr;
       const ctx = wave.getContext('2d');
       ctx.scale(dpr, dpr);
-      ctx.fillStyle = 'rgba(34, 211, 238, 0.75)';
+      ctx.fillStyle = 'rgba(46, 196, 182, 0.75)';
       let seed = 7;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       for (let x = 0; x < w; x += 3) {
@@ -778,13 +778,14 @@ const CONFIG = {
     const COUNT = isSmall ? 700 : 1500;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
-    const c1 = new THREE.Color('#8b5cf6'), c2 = new THREE.Color('#22d3ee'), c3 = new THREE.Color('#ffffff');
+    // Tungsten Amber: كهرماني، برتقالي، أبيض دافي، ولمسة تيل صغيرة
+    const c1 = new THREE.Color('#ffaa2b'), c2 = new THREE.Color('#ff7a1a'), c3 = new THREE.Color('#fff1d6'), c4 = new THREE.Color('#2ec4b6');
     for (let i = 0; i < COUNT; i++) {
       pos[i * 3] = (Math.random() - 0.5) * 22;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 22;
       pos[i * 3 + 2] = (Math.random() - 0.5) * 12;
       const r = Math.random();
-      const c = r < 0.6 ? c1 : r < 0.85 ? c2 : c3;
+      const c = r < 0.5 ? c1 : r < 0.8 ? c2 : r < 0.93 ? c3 : c4;
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     const geo = new THREE.BufferGeometry();
@@ -793,6 +794,24 @@ const CONFIG = {
     const mat = new THREE.PointsMaterial({ size: 0.07, map: sprite, vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
     const points = new THREE.Points(geo, mat);
     scene.add(points);
+
+    // Bokeh: دواير نور كبيرة برا الفوكس، كهرماني وبرتقالي
+    const BOKEH = isSmall ? 18 : 40;
+    const bpos = new Float32Array(BOKEH * 3);
+    const bcol = new Float32Array(BOKEH * 3);
+    for (let i = 0; i < BOKEH; i++) {
+      bpos[i * 3] = (Math.random() - 0.5) * 18;
+      bpos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      bpos[i * 3 + 2] = -2 - Math.random() * 6;
+      const c = Math.random() < 0.6 ? c1 : c2;
+      bcol[i * 3] = c.r; bcol[i * 3 + 1] = c.g; bcol[i * 3 + 2] = c.b;
+    }
+    const bgeo = new THREE.BufferGeometry();
+    bgeo.setAttribute('position', new THREE.BufferAttribute(bpos, 3));
+    bgeo.setAttribute('color', new THREE.BufferAttribute(bcol, 3));
+    const bmat = new THREE.PointsMaterial({ size: isSmall ? 0.9 : 1.1, map: sprite, vertexColors: true, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
+    const bokeh = new THREE.Points(bgeo, bmat);
+    scene.add(bokeh);
 
     const mouse = { x: 0, y: 0 };
     window.addEventListener('pointermove', (e) => { mouse.x = (e.clientX / window.innerWidth - 0.5) * 2; mouse.y = -(e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
@@ -807,6 +826,8 @@ const CONFIG = {
       const scrollP = window.scrollY * 0.00025;
       points.rotation.y += 0.00035;
       points.rotation.x = scrollP;
+      bokeh.rotation.y -= 0.00018;
+      bokeh.position.y = Math.sin(performance.now() * 0.00012) * 0.4 + scrollP * 2;
       camera.position.x += (mouse.x * 0.4 - camera.position.x) * 0.03;
       camera.position.y += (mouse.y * 0.4 - camera.position.y) * 0.03;
       camera.lookAt(scene.position);
