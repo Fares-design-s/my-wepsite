@@ -77,6 +77,7 @@
         <li><a href="#services" class="nav-link">خدماتي</a></li>
         <li><a href="#about" class="nav-link">عن نفسي</a></li>
         <li><a href="#work" class="nav-link">شغلي</a></li>
+        <li><a href="#packages" class="nav-link">الباقات</a></li>
         <li><a href="#contact" class="nav-link">تواصل</a></li>
       </ul>
     </nav>
@@ -220,7 +221,7 @@
             <div class="feature"><svg><use href="#i-bolt"/></svg><div><h3>السرعة</h3><p>بلتزم بالديدلاين دايمًا وبسلّم في الميعاد أو قبله.</p></div></div>
             <div class="feature"><svg><use href="#i-target"/></svg><div><h3>الدقة</h3><p>اهتمام بكل فريم، وكل فيديو بيتعمل بعناية.</p></div></div>
             <div class="feature"><svg><use href="#i-spark"/></svg><div><h3>الإبداع</h3><p>أفكار وأسلوب مختلف يخلي المحتوى بتاعك يوقّف الناس.</p></div></div>
-            <div class="feature"><svg><use href="#i-loop"/></svg><div><h3>المرونة</h3><p>تعديلات لحد ما تكون راضي 100% عن النتيجة.</p></div></div>
+            <div class="feature"><svg><use href="#i-loop"/></svg><div><h3>المرونة</h3><p>جولتين تعديل داخلين في السعر، وكل ملاحظة بتتنفذ.</p></div></div>
           </div>
         </div>
 
@@ -251,9 +252,9 @@
         <p class="section-sub">أربع خطوات واضحة، وإنت عارف كل خطوة وصلت لفين.</p>
       </header>
       <ol id="process-steps">
-        <li><span class="step-n">1</span><h3>البريف</h3><p>بتقولّي الفكرة، الجمهور، والمنصة. وبتبعت الفوتيج على Drive.</p></li>
+        <li><span class="step-n">1</span><h3>البريف</h3><p>بتقولّي الفكرة، الجمهور، والمنصة. بنتفق على السعر وميعاد التسليم، وبتبعت الفوتيج على Drive.</p></li>
         <li><span class="step-n">2</span><h3>أول نسخة</h3><p>Rough cut بالإيقاع والقصة، عشان نتفق على الاتجاه بدري.</p></li>
-        <li><span class="step-n">3</span><h3>التشطيب</h3><p>تلوين، صوت، كابشن، موشن، وتعديلاتك لحد ما تبقى راضي.</p></li>
+        <li><span class="step-n">3</span><h3>التشطيب</h3><p>صوت وكابشن وكل الإضافات اللي اتفقنا عليها، ومعاهم جولتين تعديل.</p></li>
         <li><span class="step-n">4</span><h3>التسليم</h3><p>فايل نهائي بأعلى جودة وبالمقاس اللي كل منصة محتاجاه.</p></li>
       </ol>
     </section>
@@ -268,6 +269,37 @@
       <div class="work-more"><button id="work-toggle" class="btn btn-ghost" type="button"><svg><use href="#i-plus"/></svg><span>اعرض كل الشغل</span></button></div>
     </section>
 
+    <!-- ===== PACKAGES (بتترسم من CONFIG.packages في script.js) ===== -->
+    <section id="packages" class="band" data-label="Packages" data-prices>
+      <header class="section-head">
+        <h2 class="section-title">سعر واحد للدقيقة، وإنت اللي بتحدد الكمية.</h2>
+        <p class="section-sub">الدقيقة النهائية من الريلز بـ <bdi class="pk-rate" data-rate></bdi>. كل كليب مرسوم هنا بطوله الحقيقي على التايم لاين.</p>
+      </header>
+      <div class="pk-panel">
+        <div class="pk-ruler" aria-hidden="true"></div>
+        <ul id="pk-list"></ul>
+      </div>
+      <div class="pk-terms">
+        <div>
+          <h3>جوه السعر</h3>
+          <ul class="grade-notes">
+            <li><svg><use href="#i-check"/></svg>القص والإيقاع</li>
+            <li><svg><use href="#i-check"/></svg>الكابشن والنصوص على الشاشة</li>
+            <li><svg><use href="#i-check"/></svg>الصوت والمزيكا</li>
+            <li><svg><use href="#i-check"/></svg>جولتين تعديل</li>
+          </ul>
+        </div>
+        <div>
+          <h3>الاتفاق</h3>
+          <ul class="grade-notes">
+            <li><svg><use href="#i-check"/></svg>النص قبل البداية، والنص عند التسليم</li>
+            <li><svg><use href="#i-check"/></svg>ميعاد التسليم بيتكتب قبل ما نبدأ</li>
+            <li><svg><use href="#i-check"/></svg>في الباقات الشهرية وقتك محجوز كل أسبوع</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== BRIEF ASSISTANT ===== -->
     <section id="brief" class="band" data-label="Brief">
       <div class="brief-layout">
@@ -277,7 +309,7 @@
           <ul class="grade-notes">
             <li><svg><use href="#i-check"/></svg>من غير تسجيل ومن غير ما تكتب كتير</li>
             <li><svg><use href="#i-check"/></svg>بيوفّر رسايل كتير رايحة جاية</li>
-            <li><svg><use href="#i-check"/></svg>وهرد عليك بعرض سعر على أساسه</li>
+            <li><svg><use href="#i-check"/></svg>وهرد عليك بالسعر النهائي وميعاد التسليم</li>
           </ul>
         </div>
         <div class="chat" id="chat">
@@ -300,9 +332,11 @@
       <div id="faq-list">
         <details><summary>بتشتغل على أنهي برامج؟<svg><use href="#i-plus"/></svg></summary><p>Adobe Premiere Pro للمونتاج، After Effects للموشن جرافيك، وDaVinci Resolve للتلوين.</p></details>
         <details><summary>أبعتلك الفوتيج إزاي؟<svg><use href="#i-plus"/></svg></summary><p>لينك Google Drive أو WeTransfer بالجودة الأصلية، من غير ما تبعته على واتساب عشان الجودة متقلش.</p></details>
-        <details><summary>عدد التعديلات كام؟<svg><use href="#i-plus"/></svg></summary><p>بعدّل لحد ما تكون راضي 100% عن النتيجة.</p></details>
+        <details><summary>عدد التعديلات كام؟<svg><use href="#i-plus"/></svg></summary><p>جولتين تعديل داخلين في السعر. اجمع ملاحظاتك في كل جولة مرة واحدة وهنفذها كلها. ولو الفكرة نفسها اتغيرت، الإضافة بتتحسب لوحدها ونتفق عليها قبل ما أبدأ فيها.</p></details>
         <details><summary>بتسلّم بأنهي مقاسات؟<svg><use href="#i-plus"/></svg></summary><p>9:16 للريلز وتيك توك وشورتس، 16:9 ليوتيوب، و1:1 أو 4:5 للإعلانات والبوستات. وممكن أطلعلك نفس الفيديو بأكتر من مقاس.</p></details>
-        <details><summary>السعر بيتحدد إزاي؟<svg><use href="#i-plus"/></svg></summary><p>حسب نوع الفيديو، مدته، والإضافات زي الموشن والتلوين. ابعت البريف وهرد عليك بعرض سعر واضح.</p></details>
+        <details data-prices><summary>السعر بيتحدد إزاي؟<svg><use href="#i-plus"/></svg></summary><p>الريلز ليها سعر ثابت للدقيقة النهائية: <bdi data-rate></bdi>. يعني ريل 30 ثانية بنص السعر. الفيديوهات الطويلة، والموشن والتلوين لو محتاجهم، بيتحددوا من البريف قبل ما نبدأ.</p></details>
+        <details><summary>الدفع بيبقى إزاي؟<svg><use href="#i-plus"/></svg></summary><p>النص قبل ما نبدأ، والنص عند التسليم.</p></details>
+        <details><summary>ممكن أجرّب الأول؟<svg><use href="#i-plus"/></svg></summary><p>أيوه، ابدأ بريل واحد مدفوع من غير أي التزام بعده. مفيش تجارب مجانية، بس تقدر تتفرج على شغلي هنا قبل ما تقرر.</p></details>
       </div>
     </section>
 

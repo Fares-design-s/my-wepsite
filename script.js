@@ -18,6 +18,14 @@ const CONFIG = {
   gradeVideo: '5ZaGhB8DoAw',
   // اللقطة: 'maxres1' أو 'maxres2' أو 'maxres3' (لقطات من ربع/نص/تلت أرباع الفيديو) أو 'maxresdefault' (الثمبنيل)
   gradeFrame: 'maxres3',
+  // سعر الدقيقة النهائية من الريلز بالدولار. لو غيّرته هنا، غيّره في فلوسي كمان (صفحة الأسعار) عشان الرسايل تطلع بنفس الرقم.
+  pricePerMinute: 40,
+  // الباقات: السعر بيتحسب لوحده (عدد × ثواني ÷ 60 × سعر الدقيقة). weeks = الشغل متوزع على كام أسبوع.
+  packages: [
+    { id: 'start', name: 'ريل واحد', reels: 1, seconds: 60, weeks: 1, note: 'لأول تعامل بينا' },
+    { id: 'steady', name: 'باقة 4 دقايق', reels: 8, seconds: 30, weeks: 4, note: 'ريلين في الأسبوع لمدة شهر' },
+    { id: 'full', name: 'باقة 8 دقايق', reels: 12, seconds: 40, weeks: 4, note: '3 ريلز في الأسبوع لمدة شهر' }
+  ],
   workInitial: 8,
   taglines: ['أحوّل أفكارك لفيديوهات تمسك المشاهد لآخرها', 'Editing That Tells Your Story', 'Motion · Color · Emotion'],
   tools: [
@@ -36,6 +44,17 @@ const CONFIG = {
   const pad = (n) => String(Math.floor(n)).padStart(2, '0');
   const timecode = (sec, fps = 25) => `${pad(sec / 3600)}:${pad((sec / 60) % 60)}:${pad(sec % 60)}:${pad((sec % 1) * fps)}`;
   const icon = (id) => `<svg><use href="#${id}"/></svg>`;
+
+  /* ===== الأسعار =====
+     اللينك اللي آخره ?v=work بيفتح الموقع من غير أسعار (للعملاء اللي سعرهم مختلف). */
+  const showPrices = new URLSearchParams(location.search).get('v') !== 'work';
+  if (!showPrices) { $$('[data-prices]').forEach((el) => el.remove()); $('.nav-link[href="#packages"]').parentElement.remove(); }
+  const usd = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  const packagePrice = (p) => (p.reels * p.seconds * CONFIG.pricePerMinute) / 60;
+  const reelsText = (n) => (n === 1 ? 'ريل واحد' : n === 2 ? 'ريلين' : n <= 10 ? `${n} ريلز` : `${n} ريل`);
+  const packageText = (p) => `${reelsText(p.reels)}${p.reels > 1 ? '، كل واحد' : ''} ${p.seconds} ثانية`;
+  $$('[data-rate]').forEach((el) => { el.textContent = usd(CONFIG.pricePerMinute); });
+  let startFromPackage = () => {}; // مساعد البريف بيملاها تحت
 
   const toastEl = $('#toast');
   let toastTimer;
@@ -83,7 +102,7 @@ const CONFIG = {
   (function loader() {
     const el = $('#loader-tc');
     const finish = () => { document.body.classList.remove('is-loading'); document.body.classList.add('ready'); startCounters(); };
-    if (reduceMotion) { finish(); return; }
+    if (reduceMotion) { setTimeout(finish, 0); return; } // بعد ما باقي الملف يتقري، عشان العداد متعرّف تحت
     const start = performance.now();
     const dur = 1000;
     (function tick(now) {
@@ -179,7 +198,46 @@ const CONFIG = {
   });
   $$('.nav-link').forEach((a) => a.addEventListener('click', () => { navbar.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); }));
 
-  const navMap = { hero: 'hero', services: 'services', grade: 'services', about: 'about', process: 'about', work: 'work', brief: 'contact', faq: 'contact', contact: 'contact' };
+  /* ===== Packages: كل باقة تراك، والكليبات بطولها الحقيقي ===== */
+  if (showPrices) (function packages() {
+    const list = $('#pk-list');
+    const SCALE = 480; // التايم لاين كله = 8 دقايق
+    $('.pk-ruler').innerHTML = Array.from({ length: 9 }, (_, m) => `<span>${m}:00</span>`).join('');
+    const drawClips = (lane, p) => {
+      const perWeek = Math.ceil(p.reels / p.weeks);
+      lane.innerHTML = Array.from({ length: p.reels }, (_, i) => `<i class="${Math.floor(i / perWeek) % 2 ? 'alt' : ''}" style="width:${(p.seconds / SCALE) * 100}%"></i>`).join('');
+    };
+    const row = (p) => {
+      const li = document.createElement('li');
+      li.className = 'pk';
+      li.innerHTML = `<div class="pk-info"><h3></h3><p class="pk-what"></p><p class="pk-note"></p></div><div class="pk-lane" aria-hidden="true"></div>
+        <div class="pk-buy"><output class="pk-price" dir="ltr"></output><button type="button" class="btn btn-ghost">اختارها</button></div>`;
+      $('h3', li).textContent = p.name;
+      $('.pk-note', li).textContent = p.note;
+      const draw = () => { $('.pk-what', li).textContent = packageText(p); $('.pk-price', li).textContent = usd(packagePrice(p)); drawClips($('.pk-lane', li), p); };
+      draw();
+      const btn = $('button', li);
+      btn.setAttribute('aria-label', `اختار ${p.name}`);
+      btn.addEventListener('click', () => startFromPackage({ ...p }));
+      list.appendChild(li);
+      return { li, draw };
+    };
+    CONFIG.packages.forEach(row);
+
+    // صف "على مقاسك": العميل بيحدد العدد والمدة والسعر بيتحسب قدامه
+    const own = { id: 'own', name: 'على مقاسك', reels: 4, seconds: 45, weeks: 4, note: '' };
+    const { li, draw } = row(own);
+    li.classList.add('pk-own');
+    const controls = document.createElement('div');
+    controls.className = 'pk-controls';
+    controls.innerHTML = `<label>عدد الريلز<input type="range" min="1" max="8" step="1" value="${own.reels}" data-k="reels"></label>
+      <label>مدة الريل<input type="range" min="30" max="60" step="15" value="${own.seconds}" data-k="seconds"></label>`;
+    $('.pk-note', li).replaceWith(controls);
+    const label = (el) => el.setAttribute('aria-valuetext', el.dataset.k === 'reels' ? reelsText(own.reels) : `${own.seconds} ثانية`);
+    $$('input', controls).forEach((el) => { label(el); el.addEventListener('input', () => { own[el.dataset.k] = +el.value; label(el); draw(); }); });
+  })();
+
+  const navMap = { hero: 'hero', services: 'services', grade: 'services', about: 'about', process: 'about', work: 'work', packages: 'packages', brief: 'contact', faq: 'contact', contact: 'contact' };
   const sections = $$('main section[id]');
 
   /* ===== Scrubber: تايم لاين التقدم تحت ===== */
@@ -594,9 +652,10 @@ const CONFIG = {
       { key: 'length', label: 'المدة', q: 'مدة الفيديو النهائي تقريبًا قد إيه؟', options: () => (lengthsBy[answers.typeKey] || lengthsBy.other).map((l) => [l]) },
       { key: 'style', label: 'الستايل', q: 'الستايل اللي في دماغك؟', options: [['سريع وحماسي'], ['هادي وسينمائي'], ['تعليمي وواضح'], ['فخم وراقي'], ['لسه مش متأكد']] },
       { key: 'extras', label: 'الإضافات', multi: true, q: 'عايز تضيف إيه؟ تقدر تختار أكتر من حاجة.', options: [['كابشن وترجمة'], ['تلوين'], ['مؤثرات صوتية ومزيكا'], ['موشن جرافيك'], ['ثمبنيل'], ['مقاسات لكذا منصة']] },
-      { key: 'deadline', label: 'الميعاد', q: 'محتاجه إمتى؟', options: [['مستعجل (خلال يومين)', null, 'urgent'], ['خلال أسبوع'], ['مفيش استعجال']] },
+      { key: 'deadline', label: 'الميعاد', q: 'محتاجه إمتى؟', options: [['مستعجل', null, 'urgent'], ['خلال أسبوع'], ['مفيش استعجال']] },
       { key: 'name', label: 'الاسم / ملاحظات', text: true, q: 'آخر سؤال: اسمك أو اسم البراند؟ ولو عندك أي ملاحظة اكتبها في نفس السطر.', placeholder: 'مثال: أحمد — قناة طبخ على يوتيوب' }
     ];
+    const PRICED = ['type', 'count', 'length']; // الأسئلة اللي الباقة بتجاوب عليها
     let answers = {};
     let stepIndex = 0;
     let started = false;
@@ -691,12 +750,17 @@ const CONFIG = {
       if (k === 'motion' || ex.includes('موشن جرافيك')) t.push('ابعت أي ريفرنس عاجبك عشان نتفق على الستايل بسرعة.');
       if (ex.includes('تلوين')) t.push('لو مصوّر LOG، ابعت الفوتيج الأصلي من غير ضغط.');
       if (ex.includes('مؤثرات صوتية ومزيكا')) t.push('لو فيه مزيكا معينة في دماغك، ابعت اللينك بتاعها.');
-      if (answers.urgent) t.push('ابعت كل الفوتيج مرة واحدة على Drive عشان نكسب وقت.');
+      if (answers.urgent) t.push('ابعت كل الفوتيج مرة واحدة على Drive عشان نكسب وقت، وهأكدلك أقرب ميعاد أقدر أسلّم فيه.');
       t.push('ارفع الفوتيج على Google Drive أو WeTransfer بالجودة الأصلية، مش على واتساب.');
       return [...new Set(t)].slice(0, 4);
     }
+    function briefRows() {
+      const rows = steps.map((s) => [s.label, answers[s.key]]);
+      const p = answers.pack;
+      return p ? [['الباقة', `${p.name} (${packageText(p)})`], ['سعر الباقة', usd(packagePrice(p))], ...rows.slice(PRICED.length)] : rows;
+    }
     function briefText() {
-      const lines = steps.map((s) => `• ${s.label}: ${answers[s.key]}`);
+      const lines = briefRows().map(([label, value]) => `• ${label}: ${value}`);
       return `أهلاً ${CONFIG.name}، ده بريف مشروعي:\n${lines.join('\n')}\n\n(اتعمل من مساعد البريف على موقعك)`;
     }
     function showBrief() {
@@ -706,9 +770,9 @@ const CONFIG = {
       h.innerHTML = icon('i-spark');
       h.appendChild(document.createTextNode('بريف المشروع'));
       const dl = document.createElement('dl');
-      steps.forEach((s) => {
-        const dt = document.createElement('dt'); dt.textContent = s.label;
-        const dd = document.createElement('dd'); dd.textContent = answers[s.key];
+      briefRows().forEach(([label, value]) => {
+        const dt = document.createElement('dt'); dt.textContent = label;
+        const dd = document.createElement('dd'); dd.dir = 'auto'; dd.textContent = value;
         dl.append(dt, dd);
       });
       const tipsBox = document.createElement('div');
@@ -743,6 +807,19 @@ const CONFIG = {
       body.innerHTML = ''; input.innerHTML = '';
       ask();
     }
+    // اختيار باقة: بنبدأ البريف من بعد النوع والعدد والمدة لأنهم معروفين
+    startFromPackage = (p) => {
+      timers.forEach(clearTimeout); timers = [];
+      started = true;
+      answers = { pack: p, typeKey: 'short', type: 'ريلز / تيك توك / شورتس', count: reelsText(p.reels), length: `${p.seconds} ثانية` };
+      stepIndex = PRICED.length;
+      body.innerHTML = ''; input.innerHTML = '';
+      addMsg(`عايز ${p.name}: ${packageText(p)}`, 'user');
+      $(window.innerWidth <= 900 ? '#chat' : '#brief').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      const chat = $('#chat');
+      chat.tabIndex = -1; chat.focus({ preventScroll: true });
+      botSay(`تمام، سعرها ${usd(packagePrice(p))}. فاضل كام سؤال وأكتبلك البريف.`, ask);
+    };
     $('#chat-reset').addEventListener('click', reset);
     const chatObs = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && !started) { started = true; ask(); chatObs.disconnect(); }
