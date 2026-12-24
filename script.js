@@ -18,8 +18,21 @@ const CONFIG = {
   gradeVideo: '5ZaGhB8DoAw',
   // اللقطة: 'maxres1' أو 'maxres2' أو 'maxres3' (لقطات من ربع/نص/تلت أرباع الفيديو) أو 'maxresdefault' (الثمبنيل)
   gradeFrame: 'maxres3',
-  // سعر الدقيقة النهائية من الريلز بالدولار، حسب العميل منين. لو غيّرته هنا، غيّره في فلوسي كمان (صفحة الأسعار) عشان الرسايل تطلع بنفس الرقم.
-  pricePerMinute: { egypt: 15, abroad: 40 },
+  // سعر الدقيقة النهائية من الريلز بالدولار، حسب العميل منين. كل زائر بيشوف سعره هو بس.
+  // لو غيّرت رقم هنا، غيّره في فلوسي كمان (صفحة الأسعار) عشان الرسايل تطلع بنفس الرقم.
+  // الحرفين اللي في الأول هما آخر اللينك الخاص: ?c=gl بيفتح الموقع بسعر الخليج مهما كان جهاز العميل فين.
+  prices: {
+    eg: { name: 'من مصر', price: 15, zones: ['Africa/Cairo'] },
+    sy: { name: 'من سوريا', price: 15, zones: ['Asia/Damascus'] },
+    sd: { name: 'من السودان أو اليمن', price: 15, zones: ['Africa/Khartoum', 'Asia/Aden'] },
+    ly: { name: 'من ليبيا', price: 20, zones: ['Africa/Tripoli'] },
+    iq: { name: 'من العراق', price: 20, zones: ['Asia/Baghdad'] },
+    lv: { name: 'من الأردن أو لبنان أو فلسطين', price: 20, zones: ['Asia/Amman', 'Asia/Beirut', 'Asia/Gaza', 'Asia/Hebron'] },
+    mg: { name: 'من المغرب العربي', price: 20, zones: ['Africa/Casablanca', 'Africa/El_Aaiun', 'Africa/Algiers', 'Africa/Tunis', 'Africa/Nouakchott'] },
+    gl: { name: 'من الخليج', price: 30, zones: ['Asia/Riyadh', 'Asia/Dubai', 'Asia/Kuwait', 'Asia/Qatar', 'Asia/Bahrain', 'Asia/Muscat'] },
+    ab: { name: 'عربي مقيم برا', price: 30, zones: [] }, // باللينك الخاص بس
+    w: { name: 'من برا الوطن العربي', price: 40, zones: [] }
+  },
   // الباقات: السعر بيتحسب لوحده (عدد × ثواني ÷ 60 × سعر الدقيقة). weeks = الشغل متوزع على كام أسبوع.
   packages: [
     { id: 'start', name: 'ريل واحد', reels: 1, seconds: 60, weeks: 1, note: 'لأول تعامل بينا' },
@@ -50,15 +63,23 @@ const CONFIG = {
   const showPrices = new URLSearchParams(location.search).get('v') !== 'work';
   if (!showPrices) { $$('[data-prices]').forEach((el) => el.remove()); $('.nav-link[href="#packages"]').parentElement.remove(); }
   const usd = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
-  // الاختيار الأول بيتحدد من توقيت جهاز الزائر، والزائر يقدر يغيّره من الزرارين فوق الباقات.
-  const REGIONS = { egypt: 'من مصر', abroad: 'من برا مصر' };
-  let region = 'abroad';
-  try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Africa/Cairo') region = 'egypt'; } catch { /* يفضل سعر برا مصر */ }
-  const packagePrice = (p) => (p.reels * p.seconds * CONFIG.pricePerMinute[p.region || region]) / 60;
+  // اللينك الخاص بيكسب. من غيره بنقارن توقيت الجهاز بلغته: لو الاتنين عرب يبقى سعر بلده، ولو الاتنين أجانب يبقى سعر الأجانب.
+  // لو مختلفين (عربي في أوروبا، أو أجنبي في دبي) مش بنخمّن: بيظهر "اطلب السعر" بدل ما يطلع سعر غلط.
+  const client = (() => {
+    const asked = new URLSearchParams(location.search).get('c');
+    if (asked && Object.hasOwn(CONFIG.prices, asked)) return CONFIG.prices[asked];
+    let zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* مش معروف */ }
+    const home = Object.values(CONFIG.prices).find((x) => x.zones.includes(zone));
+    const arabic = (navigator.languages || [navigator.language || '']).some((l) => /^ar\b/i.test(l));
+    if (home) return arabic ? home : null;
+    return !arabic && zone.includes('/') && !zone.startsWith('Etc/') ? CONFIG.prices.w : null;
+  })();
+  const packagePrice = (p) => (client ? usd((p.reels * p.seconds * client.price) / 60) : 'اطلب السعر');
   const reelsText = (n) => (n === 1 ? 'ريل واحد' : n === 2 ? 'ريلين' : n <= 10 ? `${n} ريلز` : `${n} ريل`);
   const packageText = (p) => `${reelsText(p.reels)}${p.reels > 1 ? '، كل واحد' : ''} ${p.seconds} ثانية`;
-  $$('[data-rate-egypt]').forEach((el) => { el.textContent = usd(CONFIG.pricePerMinute.egypt); });
-  $$('[data-rate-abroad]').forEach((el) => { el.textContent = usd(CONFIG.pricePerMinute.abroad); });
+  $$('[data-rate]').forEach((el) => { if (client) el.textContent = usd(client.price); });
+  $$(client ? '[data-has-rate]' : '[data-no-rate]').forEach((el) => { el.hidden = false; });
   let startFromPackage = () => {}; // مساعد البريف بيملاها تحت
 
   const toastEl = $('#toast');
@@ -219,15 +240,16 @@ const CONFIG = {
         <div class="pk-buy"><output class="pk-price" dir="ltr"></output><button type="button" class="btn btn-ghost">اختارها</button></div>`;
       $('h3', li).textContent = p.name;
       $('.pk-note', li).textContent = p.note;
-      const draw = () => { $('.pk-what', li).textContent = packageText(p); $('.pk-price', li).textContent = usd(packagePrice(p)); drawClips($('.pk-lane', li), p); };
+      const draw = () => { $('.pk-what', li).textContent = packageText(p); $('.pk-price', li).textContent = packagePrice(p); drawClips($('.pk-lane', li), p); };
       draw();
       const btn = $('button', li);
       btn.setAttribute('aria-label', `اختار ${p.name}`);
-      btn.addEventListener('click', () => startFromPackage({ ...p, region }));
+      if (!client) { const out = $('.pk-price', li); out.classList.add('ask'); out.dir = 'rtl'; }
+      btn.addEventListener('click', () => startFromPackage({ ...p }));
       list.appendChild(li);
       return { li, draw };
     };
-    const draws = CONFIG.packages.map((p) => row(p).draw);
+    CONFIG.packages.forEach(row);
 
     // صف "على مقاسك": العميل بيحدد العدد والمدة والسعر بيتحسب قدامه
     const own = { id: 'own', name: 'على مقاسك', reels: 4, seconds: 45, weeks: 4, note: '' };
@@ -240,15 +262,6 @@ const CONFIG = {
     $('.pk-note', li).replaceWith(controls);
     const label = (el) => el.setAttribute('aria-valuetext', el.dataset.k === 'reels' ? reelsText(own.reels) : `${own.seconds} ثانية`);
     $$('input', controls).forEach((el) => { label(el); el.addEventListener('input', () => { own[el.dataset.k] = +el.value; label(el); draw(); }); });
-
-    // العميل منين: كل الأسعار بتتغير مع بعض
-    const regionBtns = $$('#pk-region button');
-    const showRegion = () => {
-      regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.region === region)));
-      [...draws, draw].forEach((f) => f());
-    };
-    regionBtns.forEach((b) => b.addEventListener('click', () => { region = b.dataset.region; showRegion(); }));
-    showRegion();
   })();
 
   const navMap = { hero: 'hero', services: 'services', grade: 'services', about: 'about', process: 'about', work: 'work', packages: 'packages', brief: 'contact', faq: 'contact', contact: 'contact' };
@@ -771,7 +784,7 @@ const CONFIG = {
     function briefRows() {
       const rows = steps.map((s) => [s.label, answers[s.key]]);
       const p = answers.pack;
-      return p ? [['الباقة', `${p.name} (${packageText(p)})`], ['العميل', REGIONS[p.region]], ['سعر الباقة', usd(packagePrice(p))], ...rows.slice(PRICED.length)] : rows;
+      return p ? [['الباقة', `${p.name} (${packageText(p)})`], ...(client ? [['العميل', client.name]] : []), ['سعر الباقة', client ? packagePrice(p) : 'محتاج أعرفه حسب بلدي'], ...rows.slice(PRICED.length)] : rows;
     }
     function briefText() {
       const lines = briefRows().map(([label, value]) => `• ${label}: ${value}`);
@@ -832,7 +845,7 @@ const CONFIG = {
       $(window.innerWidth <= 900 ? '#chat' : '#brief').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
       const chat = $('#chat');
       chat.tabIndex = -1; chat.focus({ preventScroll: true });
-      botSay(`تمام، سعرها ${usd(packagePrice(p))}. فاضل كام سؤال وأكتبلك البريف.`, ask);
+      botSay(`تمام، ${client ? `سعرها ${packagePrice(p)}` : 'السعر بيتحدد حسب بلدك، وهبعتهولك مع الرد'}. فاضل كام سؤال وأكتبلك البريف.`, ask);
     };
     $('#chat-reset').addEventListener('click', reset);
     const chatObs = new IntersectionObserver((entries) => {
