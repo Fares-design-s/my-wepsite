@@ -272,8 +272,12 @@
     <!-- ===== PACKAGES (بتترسم من CONFIG.packages في script.js) ===== -->
     <section id="packages" class="band" data-label="Packages" data-prices>
       <header class="section-head">
-        <h2 class="section-title">سعر واحد للدقيقة، وإنت اللي بتحدد الكمية.</h2>
-        <p class="section-sub">الدقيقة النهائية من الريلز بـ <bdi class="pk-rate" data-rate></bdi>. كل كليب مرسوم هنا بطوله الحقيقي على التايم لاين.</p>
+        <h2 class="section-title">سعر ثابت للدقيقة، وإنت اللي بتحدد الكمية.</h2>
+        <p class="section-sub">اختار إنت منين، والباقات بتتحسب بسعر الدقيقة النهائية من الريلز. كل كليب مرسوم هنا بطوله الحقيقي على التايم لاين.</p>
+        <div id="pk-region" role="group" aria-label="إنت منين؟">
+          <button type="button" class="chip" data-region="egypt" aria-pressed="false">من مصر <span><bdi class="pk-rate" data-rate-egypt></bdi> للدقيقة</span></button>
+          <button type="button" class="chip" data-region="abroad" aria-pressed="false">من برا مصر <span><bdi class="pk-rate" data-rate-abroad></bdi> للدقيقة</span></button>
+        </div>
       </header>
       <div class="pk-panel">
         <div class="pk-ruler" aria-hidden="true"></div>
@@ -334,7 +338,7 @@
         <details><summary>أبعتلك الفوتيج إزاي؟<svg><use href="#i-plus"/></svg></summary><p>لينك Google Drive أو WeTransfer بالجودة الأصلية، من غير ما تبعته على واتساب عشان الجودة متقلش.</p></details>
         <details><summary>عدد التعديلات كام؟<svg><use href="#i-plus"/></svg></summary><p>جولتين تعديل داخلين في السعر. اجمع ملاحظاتك في كل جولة مرة واحدة وهنفذها كلها. ولو الفكرة نفسها اتغيرت، الإضافة بتتحسب لوحدها ونتفق عليها قبل ما أبدأ فيها.</p></details>
         <details><summary>بتسلّم بأنهي مقاسات؟<svg><use href="#i-plus"/></svg></summary><p>9:16 للريلز وتيك توك وشورتس، 16:9 ليوتيوب، و1:1 أو 4:5 للإعلانات والبوستات. وممكن أطلعلك نفس الفيديو بأكتر من مقاس.</p></details>
-        <details data-prices><summary>السعر بيتحدد إزاي؟<svg><use href="#i-plus"/></svg></summary><p>الريلز ليها سعر ثابت للدقيقة النهائية: <bdi data-rate></bdi>. يعني ريل 30 ثانية بنص السعر. الفيديوهات الطويلة، والموشن والتلوين لو محتاجهم، بيتحددوا من البريف قبل ما نبدأ.</p></details>
+        <details data-prices><summary>السعر بيتحدد إزاي؟<svg><use href="#i-plus"/></svg></summary><p>الريلز ليها سعر ثابت للدقيقة النهائية: <bdi data-rate-egypt></bdi> للعملاء من مصر، و<bdi data-rate-abroad></bdi> للعملاء من برا مصر. يعني ريل 30 ثانية بنص السعر. الفيديوهات الطويلة، والموشن والتلوين لو محتاجهم، بيتحددوا من البريف قبل ما نبدأ.</p></details>
         <details><summary>الدفع بيبقى إزاي؟<svg><use href="#i-plus"/></svg></summary><p>النص قبل ما نبدأ، والنص عند التسليم.</p></details>
         <details><summary>ممكن أجرّب الأول؟<svg><use href="#i-plus"/></svg></summary><p>أيوه، ابدأ بريل واحد مدفوع من غير أي التزام بعده. مفيش تجارب مجانية، بس تقدر تتفرج على شغلي هنا قبل ما تقرر.</p></details>
       </div>

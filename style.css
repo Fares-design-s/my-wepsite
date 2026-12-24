@@ -430,6 +430,8 @@ body.ready .hero-copy > *:nth-child(6) { transition-delay: 0.4s; }
 
 /* ===== PACKAGES ===== */
 .pk-rate { color: var(--amber-2); font-weight: 700; }
+#pk-region { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+#pk-region .chip { font-family: inherit; cursor: pointer; }
 .pk-panel { --cols: minmax(0, 15rem) minmax(0, 1fr) 9.5rem; border: 1px solid var(--line-2); border-radius: 22px; background: var(--bg-1); padding: 0 clamp(18px, 2.4vw, 30px); }
 .pk-ruler { display: flex; justify-content: space-between; direction: ltr; margin-right: calc(15rem + 32px); margin-left: calc(9.5rem + 32px); padding: 14px 0 10px; font: 600 0.75rem/1 var(--font-display); color: var(--dim); font-variant-numeric: tabular-nums; }
 .pk-ruler span { width: 0; white-space: nowrap; }

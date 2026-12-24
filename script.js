@@ -18,8 +18,8 @@ const CONFIG = {
   gradeVideo: '5ZaGhB8DoAw',
   // اللقطة: 'maxres1' أو 'maxres2' أو 'maxres3' (لقطات من ربع/نص/تلت أرباع الفيديو) أو 'maxresdefault' (الثمبنيل)
   gradeFrame: 'maxres3',
-  // سعر الدقيقة النهائية من الريلز بالدولار. لو غيّرته هنا، غيّره في فلوسي كمان (صفحة الأسعار) عشان الرسايل تطلع بنفس الرقم.
-  pricePerMinute: 40,
+  // سعر الدقيقة النهائية من الريلز بالدولار، حسب العميل منين. لو غيّرته هنا، غيّره في فلوسي كمان (صفحة الأسعار) عشان الرسايل تطلع بنفس الرقم.
+  pricePerMinute: { egypt: 15, abroad: 40 },
   // الباقات: السعر بيتحسب لوحده (عدد × ثواني ÷ 60 × سعر الدقيقة). weeks = الشغل متوزع على كام أسبوع.
   packages: [
     { id: 'start', name: 'ريل واحد', reels: 1, seconds: 60, weeks: 1, note: 'لأول تعامل بينا' },
@@ -50,10 +50,15 @@ const CONFIG = {
   const showPrices = new URLSearchParams(location.search).get('v') !== 'work';
   if (!showPrices) { $$('[data-prices]').forEach((el) => el.remove()); $('.nav-link[href="#packages"]').parentElement.remove(); }
   const usd = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
-  const packagePrice = (p) => (p.reels * p.seconds * CONFIG.pricePerMinute) / 60;
+  // الاختيار الأول بيتحدد من توقيت جهاز الزائر، والزائر يقدر يغيّره من الزرارين فوق الباقات.
+  const REGIONS = { egypt: 'من مصر', abroad: 'من برا مصر' };
+  let region = 'abroad';
+  try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Africa/Cairo') region = 'egypt'; } catch { /* يفضل سعر برا مصر */ }
+  const packagePrice = (p) => (p.reels * p.seconds * CONFIG.pricePerMinute[p.region || region]) / 60;
   const reelsText = (n) => (n === 1 ? 'ريل واحد' : n === 2 ? 'ريلين' : n <= 10 ? `${n} ريلز` : `${n} ريل`);
   const packageText = (p) => `${reelsText(p.reels)}${p.reels > 1 ? '، كل واحد' : ''} ${p.seconds} ثانية`;
-  $$('[data-rate]').forEach((el) => { el.textContent = usd(CONFIG.pricePerMinute); });
+  $$('[data-rate-egypt]').forEach((el) => { el.textContent = usd(CONFIG.pricePerMinute.egypt); });
+  $$('[data-rate-abroad]').forEach((el) => { el.textContent = usd(CONFIG.pricePerMinute.abroad); });
   let startFromPackage = () => {}; // مساعد البريف بيملاها تحت
 
   const toastEl = $('#toast');
@@ -218,11 +223,11 @@ const CONFIG = {
       draw();
       const btn = $('button', li);
       btn.setAttribute('aria-label', `اختار ${p.name}`);
-      btn.addEventListener('click', () => startFromPackage({ ...p }));
+      btn.addEventListener('click', () => startFromPackage({ ...p, region }));
       list.appendChild(li);
       return { li, draw };
     };
-    CONFIG.packages.forEach(row);
+    const draws = CONFIG.packages.map((p) => row(p).draw);
 
     // صف "على مقاسك": العميل بيحدد العدد والمدة والسعر بيتحسب قدامه
     const own = { id: 'own', name: 'على مقاسك', reels: 4, seconds: 45, weeks: 4, note: '' };
@@ -235,6 +240,15 @@ const CONFIG = {
     $('.pk-note', li).replaceWith(controls);
     const label = (el) => el.setAttribute('aria-valuetext', el.dataset.k === 'reels' ? reelsText(own.reels) : `${own.seconds} ثانية`);
     $$('input', controls).forEach((el) => { label(el); el.addEventListener('input', () => { own[el.dataset.k] = +el.value; label(el); draw(); }); });
+
+    // العميل منين: كل الأسعار بتتغير مع بعض
+    const regionBtns = $$('#pk-region button');
+    const showRegion = () => {
+      regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.region === region)));
+      [...draws, draw].forEach((f) => f());
+    };
+    regionBtns.forEach((b) => b.addEventListener('click', () => { region = b.dataset.region; showRegion(); }));
+    showRegion();
   })();
 
   const navMap = { hero: 'hero', services: 'services', grade: 'services', about: 'about', process: 'about', work: 'work', packages: 'packages', brief: 'contact', faq: 'contact', contact: 'contact' };
@@ -757,7 +771,7 @@ const CONFIG = {
     function briefRows() {
       const rows = steps.map((s) => [s.label, answers[s.key]]);
       const p = answers.pack;
-      return p ? [['الباقة', `${p.name} (${packageText(p)})`], ['سعر الباقة', usd(packagePrice(p))], ...rows.slice(PRICED.length)] : rows;
+      return p ? [['الباقة', `${p.name} (${packageText(p)})`], ['العميل', REGIONS[p.region]], ['سعر الباقة', usd(packagePrice(p))], ...rows.slice(PRICED.length)] : rows;
     }
     function briefText() {
       const lines = briefRows().map(([label, value]) => `• ${label}: ${value}`);
